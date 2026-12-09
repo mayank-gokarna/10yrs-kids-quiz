@@ -2,8 +2,8 @@
 
 A funny, fact-packed quiz for curious kids aged 9 to 11. Captain Zoom flies her brain-powered rocket across the galaxy, and every right answer fills up the fuel tank!
 
-- **50 multiple-choice questions** across 6 themed rounds
-- Each question has 1 correct answer, 2 believable ones and 1 joke answer (like "Planet Ketchup 🍅" or "invisible gnomes pulling on strings 🧙")
+- **60 multiple-choice questions** across 7 themed rounds
+- Each question has 1 correct answer, 2 believable ones and 1 joke answer (except History of India, which has 4 real options) (like "Planet Ketchup 🍅" or "invisible gnomes pulling on strings 🧙")
 - A **"Did you know?"** fact after every answer
 - Kind, encouraging feedback for right *and* wrong answers, so nobody feels bad
 - One ⭐ **Super Silly Bonus** question worth double points
@@ -20,19 +20,20 @@ A funny, fact-packed quiz for curious kids aged 9 to 11. Captain Zoom flies her 
 | 🌍 Globe Gobblers | Geography | 8 |
 | 🥷 Number Ninjas | Maths | 8 |
 | 🦒 Weird Animals | Animals | 9 |
+| 🇮🇳 History of India | Indian history, from the Indus Valley to the Constitution (a serious round: 4 real options, no joke answers, calmer feedback) | 10 |
 | 🎁 Mystery Mix | General knowledge, plus the Super Silly Bonus | 8 |
 
 ## Score guide
 
-Each right answer is worth 1 point, and the bonus is worth 2, so the top score is **51**.
+Each right answer is worth 1 point, and the bonus is worth 2, so the top score is **61**. The score bands are 80%, 60%, 40% and 20% of the top score, so they adjust automatically if you add questions.
 
 | Points | Title |
 |---|---|
-| 40–51 | 🦄 Genius Unicorn |
-| 30–39 | 🚀 Rocket Brain |
-| 20–29 | 🐨 Clever Koala |
-| 10–19 | 🐧 Curious Penguin |
-| 0–9 | 🌱 Brave Explorer |
+| 49–61 | 🦄 Genius Unicorn |
+| 37–48 | 🚀 Rocket Brain |
+| 25–36 | 🐨 Clever Koala |
+| 13–24 | 🐧 Curious Penguin |
+| 0–12 | 🌱 Brave Explorer |
 
 ## How to play
 
@@ -58,4 +59,4 @@ All questions live in `questions.js`. Each one looks like this:
   e: "An octopus has blue blood! ..." }                         // the "Did you know?" fact
 ```
 
-Write the correct answer first; the page shuffles the options. Add `bonus: true` to make a question worth double points.
+Write the correct answer first; the page shuffles the options. Add `bonus: true` to make a question worth double points. In `ROUNDS`, `serious: true` marks a round with no joke answers: all four options are treated as real choices, and the feedback is calmer.

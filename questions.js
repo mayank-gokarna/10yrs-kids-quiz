@@ -1,6 +1,7 @@
-// Captain Zoom's Brainy Blast-Off! 50 questions in 6 rounds for ages 9-11.
+// Captain Zoom's Brainy Blast-Off! 60 questions in 7 rounds for ages 9-11.
 // Each question: q = question, o = options (the FIRST one is correct, the LAST one is the joke answer;
 // the page shuffles them), e = the "Did you know?" fact. bonus: true = worth double points.
+// Rounds marked serious: true have four real answer options (no joke answer) and calmer feedback.
 window.ROUNDS = [
   { id: "science", name: "Brain Blasters", emoji: "🧠", subject: "Science",
     intro: "First stop: the Brain Blasters nebula! Fizzing science, bubbling brains, zero exploding labs. Probably." },
@@ -12,6 +13,8 @@ window.ROUNDS = [
     intro: "Silent… sneaky… super smart. Time to slice through some sums like a Number Ninja! Hi-YAH!" },
   { id: "animals", name: "Weird Animals", emoji: "🦒", subject: "Animals",
     intro: "Welcome to Planet Zoo-pendous, where the animals are weirder than a sock on a fish!" },
+  { id: "india", name: "History of India", emoji: "🇮🇳", subject: "Indian history", serious: true,
+    intro: "Ten questions about India's past, from its ancient cities to independence. All four answers in this round are real choices, so read each one carefully." },
   { id: "mix", name: "Mystery Mix", emoji: "🎁", subject: "General knowledge",
     intro: "Last stop! A lucky-dip of brain-tickling questions. And watch out… there's a SUPER SILLY bonus hiding in here!" }
 ];
@@ -194,6 +197,48 @@ window.QUESTIONS = [
   q: "Which animal has fingerprints so like ours that they could confuse a detective? 🔍",
   o: ["Koala", "Kangaroo", "Sloth", "Detective Duck 🦆"],
   e: "Koala fingerprints are so similar to human ones that even under a microscope they're very hard to tell apart!" },
+
+// ---------- 🇮🇳 History of India (serious round: four real options, no joke answer) ----------
+{ round: "india",
+  q: "Mohenjo-daro was one of the great cities of which ancient civilisation?",
+  o: ["The Indus Valley Civilisation", "The Maurya Empire", "The Gupta Empire", "The Vijayanagara Empire"],
+  e: "Indus Valley cities were built about 4,500 years ago. They had streets laid out in a grid and covered drains, which was very advanced for the time." },
+{ round: "india",
+  q: "Which emperor spread the teachings of Buddhism and had messages carved on stone pillars across his empire?",
+  o: ["Ashoka", "Akbar", "Chandragupta Maurya", "Harsha"],
+  e: "The Lion Capital from one of Ashoka's pillars, found at Sarnath, is India's national emblem. You can see it on Indian banknotes and coins." },
+{ round: "india",
+  q: "Nalanda, in present-day Bihar, was famous in ancient times as what?",
+  o: ["A great university where students came from many countries", "The capital city of the Mughal Empire", "A busy sea port for the spice trade", "A fort built to guard the northern mountains"],
+  e: "Nalanda had thousands of students and teachers, including visitors from China and other parts of Asia. Its ruins are now a UNESCO World Heritage Site." },
+{ round: "india",
+  q: "Which Mughal emperor was famous for his court of talented advisers, including Birbal?",
+  o: ["Akbar", "Babur", "Jahangir", "Aurangzeb"],
+  e: "Akbar became emperor when he was only 13 years old." },
+{ round: "india",
+  q: "Which emperor built the Taj Mahal in Agra?",
+  o: ["Shah Jahan", "Akbar", "Humayun", "Aurangzeb"],
+  e: "Shah Jahan built the Taj Mahal in memory of his wife, Mumtaz Mahal. It took around 20 years to finish." },
+{ round: "india",
+  q: "Chhatrapati Shivaji Maharaj founded which empire?",
+  o: ["The Maratha Empire", "The Chola Empire", "The Mughal Empire", "The Gupta Empire"],
+  e: "Shivaji Maharaj built a strong navy and sea forts along the western coast, such as Sindhudurg." },
+{ round: "india",
+  q: "In 1930, which leader walked to the sea at Dandi in the Salt March?",
+  o: ["Mahatma Gandhi", "Subhas Chandra Bose", "Bal Gangadhar Tilak", "Sardar Vallabhbhai Patel"],
+  e: "The Salt March covered about 390 kilometres and took 24 days. Thousands of people joined Gandhi along the way." },
+{ round: "india",
+  q: "In which year did India become independent?",
+  o: ["1947", "1950", "1942", "1857"],
+  e: "India became independent on 15 August 1947. Independence Day is celebrated on 15 August every year." },
+{ round: "india",
+  q: "Who was the first Prime Minister of India?",
+  o: ["Jawaharlal Nehru", "Sardar Vallabhbhai Patel", "Dr Rajendra Prasad", "Dr B. R. Ambedkar"],
+  e: "Nehru's birthday, 14 November, is celebrated as Children's Day in India." },
+{ round: "india",
+  q: "Who led the committee that drafted the Constitution of India?",
+  o: ["Dr B. R. Ambedkar", "Jawaharlal Nehru", "Dr Rajendra Prasad", "Sardar Vallabhbhai Patel"],
+  e: "The Constitution came into force on 26 January 1950, which is why India celebrates Republic Day on 26 January. It is one of the longest written constitutions in the world." },
 
 // ---------- 🎁 Mystery Mix (general knowledge) ----------
 { round: "mix",

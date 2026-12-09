@@ -153,16 +153,18 @@
     body { font-size: 16px; padding-left: 10px; padding-right: 10px; }
     main { padding: 8px 0 20px; }
     .card { padding: 14px; border-radius: 20px; box-shadow: 0 6px 0 #0003, 0 12px 24px #0004; }
-    h1 { font-size: 1.65rem; margin: 2px 0 2px; }
+    h1 { font-size: 1.6rem; margin: 0 0 6px; }
     h1 br { display: none; }
     .tag { font-size: .85rem; margin-bottom: 10px; }
     .host { margin-bottom: 4px; gap: 8px; }
     .host .face { font-size: 2.2rem; }
     .bubble { padding: 8px 10px; font-size: .92rem; line-height: 1.35; }
-    .pickhint { margin: 10px 0 6px; }
+    .pickhint { margin: 8px 0 5px; font-size: .82rem; }
+    .host .bubble p { font-size: .88rem; }
     .rounds { gap: 6px; margin-bottom: 12px; }
-    .rtile { padding: 6px 8px; font-size: .88rem; line-height: 1.3; }
-    .rtile small { font-size: .78rem; }
+    .rtile { padding: 5px 8px; font-size: .86rem; line-height: 1.25; }
+    .rtile small { font-size: .76rem; }
+    .rounds li:last-child:nth-child(odd) { grid-column: 1 / -1; }
     .big { padding: 12px; font-size: 1.1rem; border-radius: 16px; }
     .best { margin-top: 6px; font-size: .85rem; }
     .tag { display: none; }
@@ -197,7 +199,7 @@
   <section id="home">
     <div class="soundrow" data-slot></div>
     <h1>Captain <span class="zoom">Zoom's</span> <br>Brainy Blast-Off! 🚀</h1>
-    <p class="tag">50 questions · 6 out-of-this-world rounds · 1 super silly bonus</p>
+    <p class="tag">60 questions · 7 out-of-this-world rounds · 1 super silly bonus</p>
     <div class="card">
       <div class="host">
         <div class="face" aria-hidden="true">👩‍🚀</div>
@@ -286,12 +288,15 @@ const $ = id => document.getElementById(id);
 const KEYS = 'ABCD';
 
 const GUIDE = [
-  { min: 40, name: 'Genius Unicorn', emoji: '🦄', msg: "WOWZERS! Your brain is so sparkly it could light up the whole galaxy. Captain Zoom is doing a happy dance!" },
-  { min: 30, name: 'Rocket Brain', emoji: '🚀', msg: "Blast-off brilliant! You zoomed through like a total superstar. One more mission and you'll be a unicorn!" },
-  { min: 20, name: 'Clever Koala', emoji: '🐨', msg: "Super smart stuff! You've got a head full of cool facts and a whole lot of whoa moments." },
-  { min: 10, name: 'Curious Penguin', emoji: '🐧', msg: "Waddle-tastic! Every question you tried made your brain grow. Have another go and watch that score jump!" },
+  { min: Math.ceil(MAX * 0.8), name: 'Genius Unicorn', emoji: '🦄', msg: "WOWZERS! Your brain is so sparkly it could light up the whole galaxy. Captain Zoom is doing a happy dance!" },
+  { min: Math.ceil(MAX * 0.6), name: 'Rocket Brain', emoji: '🚀', msg: "Blast-off brilliant! You zoomed through like a total superstar. One more mission and you'll be a unicorn!" },
+  { min: Math.ceil(MAX * 0.4), name: 'Clever Koala', emoji: '🐨', msg: "Super smart stuff! You've got a head full of cool facts and a whole lot of whoa moments." },
+  { min: Math.ceil(MAX * 0.2), name: 'Curious Penguin', emoji: '🐧', msg: "Waddle-tastic! Every question you tried made your brain grow. Have another go and watch that score jump!" },
   { min: 0, name: 'Brave Explorer', emoji: '🌱', msg: "Every genius starts exactly here! You learned loads of amazing facts today. Try again and see how far you fly!" }
 ];
+// Calmer feedback for serious rounds (like History of India), which have no joke answers.
+const YAY_PLAIN = ["Correct! Well done. ✅", "That's right! 👏", "Excellent, you got it! ⭐", "Correct, great thinking! ✅"];
+const NOPE_PLAIN = ["Not quite, but good try. 👍", "Not this time, now you know! 💡", "Good effort! Here's the answer. 📘"];
 const YAY = ["WOO-HOO! You got it! 🎉", "Boom! Brain power! 💥", "Correct-a-mundo! 😎", "Out of this world! 🪐", "High five! ✋ Nailed it!", "Super-duper! ⭐", "Brainiac alert! 🧠🚨", "Yes, yes, YES! 🙌", "You're on fire (the safe, fun kind)! 🔥", "Smarty-pants spotted! 👖✨"];
 const NOPE = ["Ooh, so close! 🤏", "Nice try, Space Cadet! 🚀", "Not quite, but great guess! 👍", "Whoops-a-daisy! 🌼", "Almost! Your brain is warming up! 🔥", "Good thinking! This one's a tricky one! 🤔", "No worries, now you know! 💡"];
 const LATE = ["⏰ Time's up! The rocket ran out of fuel! ⛽", "⏰ Beep beep! The clock won that one, but you'll win the next! 💪", "⏰ Whoosh, time zoomed by! No worries, Space Cadet! 🚀"];
@@ -443,7 +448,9 @@ function roundComplete(r) {
   $('rdEmoji').textContent = great ? '🏆' : good ? '🎉' : '🌟';
   $('rdTitle').textContent = `${r.emoji} ${r.name} complete!`;
   $('rdScore').textContent = `${x.got} / ${x.n} ${great ? '🌟🌟🌟' : good ? '⭐⭐' : '⭐'}`;
-  $('rdMsg').textContent = great ? 'PERFECT round! Captain Zoom is doing backflips in zero gravity!' : good ? 'Brilliant flying, Space Cadet! Your brain is fully fuelled!' : 'Great effort! Look at all those amazing new facts you just learned!';
+  $('rdMsg').textContent = r.serious
+    ? (great ? 'Excellent, every answer correct! You know a lot about this topic.' : good ? 'Well done! You got most of these right.' : 'Good effort! You have learned some important facts today.')
+    : great ? 'PERFECT round! Captain Zoom is doing backflips in zero gravity!' : good ? 'Brilliant flying, Space Cadet! Your brain is fully fuelled!' : 'Great effort! Look at all those amazing new facts you just learned!';
   const open = firstOpen();
   $('rdNext').textContent = `On to ${roundOf(Q[open]).emoji} ${roundOf(Q[open]).name}! 🚀`;
   $('rdNext').onclick = () => { st.i = open; save(); go(); };
@@ -499,8 +506,10 @@ function reveal(oi, fresh) {
   });
   $('pts').textContent = `⭐ ${st.score} point${st.score === 1 ? '' : 's'}`;
   const late = oi === -1;
-  const head = ok ? pick(YAY) + (q.bonus ? ' That\'s DOUBLE POINTS! 🤑' : '') : late ? pick(LATE) : (oi === 3 ? pick(JOKE) : pick(NOPE));
-  const body = ok ? (q.bonus ? '+2 points for your sparkly brain!' : '+1 point for your rocket fuel tank!')
+  const serious = !!roundOf(q).serious, isJoke = oi === 3 && !serious;
+  const head = ok ? (serious ? pick(YAY_PLAIN) : pick(YAY) + (q.bonus ? ' That\'s DOUBLE POINTS! 🤑' : ''))
+                  : late ? pick(LATE) : isJoke ? pick(JOKE) : pick(serious ? NOPE_PLAIN : NOPE);
+  const body = ok ? (q.bonus ? '+2 points for your sparkly brain!' : serious ? '+1 point.' : '+1 point for your rocket fuel tank!')
                   : `The answer is <strong>${esc(q.o[0])}</strong>. Now you know something new, and that's a win too! 🌟`;
   const last = answeredAll();
   const roundFinished = idxOf(q.round).every(i => i in st.ans);
@@ -514,7 +523,7 @@ function reveal(oi, fresh) {
     const ix = idxOf(q.round); st.i = ix.find(i => !(i in st.ans)); save(); go();
   };
   if (fresh) {
-    play(ok ? (q.bonus ? 'bonus' : 'right') : late ? 'timeup' : (oi === 3 ? 'joke' : 'wrong'));
+    play(ok ? (q.bonus ? 'bonus' : 'right') : late ? 'timeup' : isJoke ? 'joke' : 'wrong');
     if (ok) confetti(q.bonus ? 30 : 16);
     $('nextBtn').focus({ preventScroll: true });
     $('after').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
