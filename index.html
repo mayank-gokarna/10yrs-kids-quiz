@@ -1,0 +1,363 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2b1b6b">
+<title>Captain Zoom's Brainy Blast-Off! 🚀</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🚀</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --sky: #2b1b6b; --sky2: #4a2a9a; --card: #ffffff; --ink: #24124f; --muted: #6a5f8c;
+    --yellow: #ffd23f; --pink: #ff5fa2; --mint: #3ddc97; --mint-bg: #e3fbef; --coral: #ff7a59; --coral-bg: #fff0e9;
+    --blue: #3fa7ff; --line: #e7e1f7; --gold: #ffb800;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; }
+  html { background: #3a2385; }
+  body {
+    min-height: 100dvh; color: var(--ink);
+    font: 18px/1.5 Fredoka, "Trebuchet MS", "Arial Rounded MT Bold", system-ui, sans-serif;
+    background: radial-gradient(circle at 20% 10%, #5b3bb8 0, transparent 40%),
+                radial-gradient(circle at 85% 80%, #c2378f 0, transparent 35%),
+                linear-gradient(160deg, var(--sky), var(--sky2));
+    background-attachment: fixed;
+    padding: env(safe-area-inset-top) 14px env(safe-area-inset-bottom);
+  }
+  /* twinkly stars */
+  body::before {
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+    background-image: radial-gradient(2px 2px at 10% 20%, #fff8 50%, transparent 51%),
+      radial-gradient(2px 2px at 30% 70%, #fff6 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 55% 15%, #fff9 50%, transparent 51%),
+      radial-gradient(2px 2px at 75% 40%, #fff7 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 90% 10%, #fff8 50%, transparent 51%),
+      radial-gradient(2px 2px at 65% 90%, #fff6 50%, transparent 51%),
+      radial-gradient(1.5px 1.5px at 5% 85%, #fff8 50%, transparent 51%);
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 18px 0 40px; }
+  .hidden { display: none !important; }
+  .card { background: var(--card); border-radius: 26px; padding: 22px; box-shadow: 0 10px 0 #0003, 0 20px 40px #0004; }
+  h1 { color: #fff; font-size: clamp(2rem, 7vw, 2.9rem); line-height: 1.1; margin: 8px 0 6px; text-align: center; text-shadow: 0 4px 0 #0004; }
+  h1 .zoom { color: var(--yellow); }
+  .tag { color: #e9e2ff; text-align: center; margin: 0 0 18px; }
+  .host { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 16px; }
+  .host .face { font-size: 3.2rem; line-height: 1; flex: none; animation: bob 2.4s ease-in-out infinite; }
+  .bubble { background: #f4f0ff; border-radius: 18px; padding: 12px 14px; position: relative; }
+  .bubble::before { content: ""; position: absolute; left: -9px; top: 18px; border: 9px solid transparent; border-right-color: #f4f0ff; border-left: 0; }
+  .bubble p { margin: 0 0 6px; } .bubble p:last-child { margin: 0; }
+  .rounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin: 14px 0 18px; padding: 0; list-style: none; }
+  .rounds li { background: #f7f4ff; border: 2px solid var(--line); border-radius: 14px; padding: 8px 10px; font-weight: 600; font-size: .95rem; }
+  .rounds small { display: block; color: var(--muted); font-weight: 400; }
+  button { font: inherit; cursor: pointer; border: 0; }
+  .big {
+    display: block; width: 100%; padding: 16px; border-radius: 18px; font-size: 1.25rem; font-weight: 700;
+    background: var(--yellow); color: var(--ink); box-shadow: 0 6px 0 #c99a00; transition: transform .08s, box-shadow .08s;
+  }
+  .big:active { transform: translateY(4px); box-shadow: 0 2px 0 #c99a00; }
+  .big.pink { background: var(--pink); color: #fff; box-shadow: 0 6px 0 #b8336d; }
+  .big.pink:active { box-shadow: 0 2px 0 #b8336d; }
+  .link { background: none; color: var(--muted); text-decoration: underline; display: block; margin: 12px auto 0; padding: 8px; font-size: 1rem; }
+  .best { text-align: center; color: var(--muted); margin: 10px 0 0; font-size: .95rem; }
+
+  /* round intro */
+  .intro { text-align: center; }
+  .intro .emoji { font-size: 5rem; line-height: 1; margin: 6px 0; animation: pop .5s ease-out; }
+  .intro h2 { font-size: 2rem; margin: 4px 0; }
+  .intro .sub { color: var(--muted); margin: 0 0 6px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; font-size: .85rem; }
+  .intro p.say { margin: 12px 0 20px; }
+
+  /* question screen */
+  .top { display: flex; justify-content: space-between; align-items: center; color: #fff; font-weight: 600; margin-bottom: 8px; gap: 8px; }
+  .pts { background: #fff2; padding: 4px 12px; border-radius: 99px; white-space: nowrap; }
+  .track { height: 12px; background: #fff3; border-radius: 99px; overflow: hidden; margin-bottom: 14px; }
+  .track div { height: 100%; background: linear-gradient(90deg, var(--yellow), var(--pink)); border-radius: 99px; transition: width .4s; }
+  .chip { display: inline-block; background: #f1ecff; color: var(--sky2); font-weight: 600; font-size: .85rem; padding: 4px 12px; border-radius: 99px; margin-bottom: 10px; }
+  .q { font-size: 1.3rem; font-weight: 600; line-height: 1.4; margin: 0 0 16px; }
+  .opts { display: grid; gap: 10px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 60px; padding: 10px 14px;
+    background: #fff; border: 3px solid var(--line); border-radius: 18px; color: var(--ink); text-align: left; font-size: 1.1rem;
+    transition: transform .1s, border-color .15s, background .15s;
+  }
+  .opt:hover:not(:disabled) { border-color: var(--blue); transform: translateY(-2px); }
+  .opt:focus-visible, .big:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+  .opt .k { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-weight: 700; color: #fff; }
+  .opt:nth-child(1) .k { background: #3fa7ff; } .opt:nth-child(2) .k { background: #ff5fa2; }
+  .opt:nth-child(3) .k { background: #ffb800; } .opt:nth-child(4) .k { background: #3ddc97; }
+  .opt:disabled { cursor: default; }
+  .opt.right { border-color: var(--mint); background: var(--mint-bg); animation: wiggle .5s; }
+  .opt.oops { border-color: var(--coral); background: var(--coral-bg); }
+  .opt.fade { opacity: .45; }
+  .feedback { margin-top: 16px; border-radius: 18px; padding: 14px 16px; animation: pop .35s ease-out; }
+  .feedback.yay { background: var(--mint-bg); border: 3px solid var(--mint); }
+  .feedback.nope { background: var(--coral-bg); border: 3px solid var(--coral); }
+  .feedback .head { font-size: 1.25rem; font-weight: 700; margin-bottom: 2px; }
+  .dyk { margin-top: 12px; background: #fff8dc; border: 3px dashed var(--gold); border-radius: 18px; padding: 12px 16px; animation: pop .45s ease-out; }
+  .dyk b { display: block; font-size: 1.05rem; }
+  .next { margin-top: 16px; }
+  .bonus .card { box-shadow: 0 0 0 5px var(--gold), 0 10px 0 #0003, 0 0 40px #ffd23f99; }
+  .bonus-banner { background: linear-gradient(90deg, var(--yellow), var(--pink)); color: var(--ink); font-weight: 700; text-align: center; border-radius: 14px; padding: 8px; margin-bottom: 12px; animation: pulse 1.2s ease-in-out infinite; }
+  .quit { color: #e9e2ff; }
+
+  /* results */
+  .result { text-align: center; }
+  .result .emoji { font-size: 5.5rem; line-height: 1; animation: pop .6s ease-out; }
+  .result .score { font-size: 3rem; font-weight: 700; margin: 4px 0 0; }
+  .result .rank { font-size: 1.6rem; font-weight: 700; color: var(--pink); margin: 0; }
+  .result p.msg { margin: 8px 0 16px; }
+  .stars { text-align: left; display: grid; gap: 8px; margin: 10px 0 18px; }
+  .stars div { display: flex; justify-content: space-between; gap: 10px; background: #f7f4ff; border-radius: 14px; padding: 8px 12px; }
+  .stars span:last-child { white-space: nowrap; }
+  .guide { text-align: left; margin: 0 0 18px; padding: 0; list-style: none; display: grid; gap: 6px; }
+  .guide li { border-radius: 14px; padding: 8px 12px; border: 2px solid var(--line); }
+  .guide li.me { border-color: var(--pink); background: #fff0f7; font-weight: 600; }
+  h3 { margin: 16px 0 8px; text-align: left; }
+
+  /* confetti */
+  .boom { position: fixed; pointer-events: none; font-size: 1.8rem; z-index: 9; animation: fly 1.1s ease-out forwards; }
+  @keyframes fly { from { transform: translate(0,0) scale(.6); opacity: 1; } to { transform: translate(var(--x), var(--y)) scale(1.2) rotate(var(--r)); opacity: 0; } }
+  @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
+  @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+  @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } .boom { display: none; } }
+</style>
+</head>
+<body>
+<main>
+  <!-- HOME -->
+  <section id="home">
+    <h1>Captain <span class="zoom">Zoom's</span><br>Brainy Blast-Off! 🚀</h1>
+    <p class="tag">50 questions · 6 out-of-this-world rounds · 1 super silly bonus</p>
+    <div class="card">
+      <div class="host">
+        <div class="face" aria-hidden="true">👩‍🚀</div>
+        <div class="bubble">
+          <p><strong>Greetings, Space Cadet!</strong> I'm Captain Zoom, and this is my brain-powered rocket. It runs on facts, giggles and the occasional banana. 🍌</p>
+          <p>Answer questions to fly us across the galaxy. Every right answer = 1 point. Wrong answers? No problem, you still learn something AWESOME!</p>
+        </div>
+      </div>
+      <ul class="rounds" id="roundList"></ul>
+      <button class="big" id="startBtn">🚀 3… 2… 1… BLAST OFF!</button>
+      <button class="link hidden" id="restartBtn">Start a brand-new mission instead</button>
+      <p class="best" id="best"></p>
+    </div>
+  </section>
+
+  <!-- ROUND INTRO -->
+  <section id="roundScreen" class="hidden">
+    <div class="card intro">
+      <p class="sub" id="roundNum"></p>
+      <div class="emoji" id="roundEmoji" aria-hidden="true"></div>
+      <h2 id="roundName"></h2>
+      <p class="sub" id="roundSubject"></p>
+      <p class="say" id="roundSay"></p>
+      <button class="big pink" id="roundGo">Let's go! 🚀</button>
+    </div>
+  </section>
+
+  <!-- QUESTION -->
+  <section id="quiz" class="hidden">
+    <div class="top"><span id="qnum"></span><span class="pts" id="pts"></span></div>
+    <div class="track"><div id="bar"></div></div>
+    <div class="card">
+      <div class="bonus-banner hidden" id="bonusBanner">⭐ SUPER SILLY BONUS · DOUBLE POINTS! ⭐</div>
+      <span class="chip" id="chip"></span>
+      <p class="q" id="question"></p>
+      <div class="opts" id="opts"></div>
+      <div id="after"></div>
+    </div>
+    <button class="link quit" id="quitBtn">Pause and go back to base 🏠</button>
+  </section>
+
+  <!-- RESULTS -->
+  <section id="results" class="hidden">
+    <div class="card result">
+      <div class="emoji" id="rEmoji" aria-hidden="true"></div>
+      <p class="score" id="rScore"></p>
+      <p class="rank" id="rRank"></p>
+      <p class="msg" id="rMsg"></p>
+      <h3>Your mission report 🛰️</h3>
+      <div class="stars" id="rRounds"></div>
+      <h3>Captain Zoom's score guide 🏆</h3>
+      <ul class="guide" id="rGuide"></ul>
+      <button class="big" id="againBtn">🔁 Fly again!</button>
+    </div>
+  </section>
+</main>
+
+<script src="questions.js"></script>
+<script>
+const R = window.ROUNDS, Q = window.QUESTIONS;
+const MAX = Q.reduce((s, q) => s + (q.bonus ? 2 : 1), 0);
+const SAVE = 'zoom-quiz-v1', BEST = 'zoom-quiz-best';
+const $ = id => document.getElementById(id);
+const KEYS = 'ABCD';
+
+const GUIDE = [
+  { min: 40, name: 'Genius Unicorn', emoji: '🦄', msg: "WOWZERS! Your brain is so sparkly it could light up the whole galaxy. Captain Zoom is doing a happy dance!" },
+  { min: 30, name: 'Rocket Brain', emoji: '🚀', msg: "Blast-off brilliant! You zoomed through like a total superstar. One more mission and you'll be a unicorn!" },
+  { min: 20, name: 'Clever Koala', emoji: '🐨', msg: "Super smart stuff! You've got a head full of cool facts and a whole lot of whoa moments." },
+  { min: 10, name: 'Curious Penguin', emoji: '🐧', msg: "Waddle-tastic! Every question you tried made your brain grow. Have another go and watch that score jump!" },
+  { min: 0, name: 'Brave Explorer', emoji: '🌱', msg: "Every genius starts exactly here! You learned loads of amazing facts today. Try again and see how far you fly!" }
+];
+const YAY = ["WOO-HOO! You got it! 🎉", "Boom! Brain power! 💥", "Correct-a-mundo! 😎", "Out of this world! 🪐", "High five! ✋ Nailed it!", "Super-duper! ⭐", "Brainiac alert! 🧠🚨", "Yes, yes, YES! 🙌", "You're on fire (the safe, fun kind)! 🔥", "Smarty-pants spotted! 👖✨"];
+const NOPE = ["Ooh, so close! 🤏", "Nice try, Space Cadet! 🚀", "Not quite, but great guess! 👍", "Whoops-a-daisy! 🌼", "Almost! Your brain is warming up! 🔥", "Good thinking! This one's a tricky one! 🤔", "No worries, now you know! 💡"];
+const JOKE = ["Ha! Love the creativity! 😂", "Now THAT would be amazing… but nope! 🤣", "Captain Zoom is giggling so much the rocket wobbled! 😆"];
+const pick = a => a[Math.floor(Math.random() * a.length)];
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const roundOf = q => R.find(r => r.id === q.round);
+const rank = s => GUIDE.find(g => s >= g.min);
+
+let st = null;
+const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(st)); } catch (e) {} };
+const load = () => { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && Array.isArray(s.order) && s.order.length === Q.length ? s : null; } catch (e) { return null; } };
+const best = () => Number(localStorage.getItem(BEST) || 0);
+
+function show(id) { ['home', 'roundScreen', 'quiz', 'results'].forEach(s => $(s).classList.toggle('hidden', s !== id)); window.scrollTo(0, 0); }
+
+function home() {
+  $('roundList').innerHTML = R.map(r => `<li>${r.emoji} ${esc(r.name)}<small>${esc(r.subject)} · ${Q.filter(q => q.round === r.id).length} questions</small></li>`).join('');
+  const s = load();
+  st = s;
+  if (s && s.i < Q.length) {
+    $('startBtn').textContent = `🚀 Keep flying! (question ${s.i + 1} of ${Q.length})`;
+    $('restartBtn').classList.remove('hidden');
+  } else {
+    $('startBtn').textContent = '🚀 3… 2… 1… BLAST OFF!';
+    $('restartBtn').classList.add('hidden');
+  }
+  const b = best();
+  $('best').textContent = b ? `Your best score so far: ${b} out of ${MAX} ${rank(b).emoji}` : `Top score possible: ${MAX} points (the bonus is worth 2!)`;
+  show('home');
+}
+
+function newGame() {
+  // Questions stay in round order; the answer options are shuffled every game.
+  st = { i: 0, score: 0, order: Q.map(q => shuffle([0, 1, 2, 3])), ans: {}, seenRound: {} };
+  save();
+}
+
+function go() {
+  if (st.i >= Q.length) return finish();
+  const q = Q[st.i], r = roundOf(q);
+  if (!st.seenRound[r.id]) return roundIntro(r);
+  question();
+}
+
+function roundIntro(r) {
+  const n = R.indexOf(r) + 1;
+  $('roundNum').textContent = `Round ${n} of ${R.length}`;
+  $('roundEmoji').textContent = r.emoji;
+  $('roundName').textContent = r.name;
+  $('roundSubject').textContent = r.subject;
+  $('roundSay').textContent = r.intro;
+  $('roundGo').onclick = () => { st.seenRound[r.id] = true; save(); question(); };
+  show('roundScreen');
+  $('roundGo').focus({ preventScroll: true });
+}
+
+function question() {
+  const i = st.i, q = Q[i], r = roundOf(q);
+  document.body.classList.toggle('bonus', !!q.bonus);
+  $('bonusBanner').classList.toggle('hidden', !q.bonus);
+  $('qnum').textContent = `Question ${i + 1} of ${Q.length}`;
+  $('pts').textContent = `⭐ ${st.score} point${st.score === 1 ? '' : 's'}`;
+  $('bar').style.width = `${i / Q.length * 100}%`;
+  $('chip').textContent = `${r.emoji} ${r.name}`;
+  $('question').textContent = q.q;
+  $('opts').innerHTML = st.order[i].map((oi, pos) =>
+    `<button class="opt" data-o="${oi}"><span class="k">${KEYS[pos]}</span><span>${esc(q.o[oi])}</span></button>`).join('');
+  $('after').innerHTML = '';
+  show('quiz');
+  if (i in st.ans) reveal(st.ans[i], false);
+}
+
+function answer(oi) {
+  const i = st.i, q = Q[i];
+  if (i in st.ans) return;
+  st.ans[i] = oi;
+  if (oi === 0) st.score += q.bonus ? 2 : 1;
+  save();
+  reveal(oi, true);
+}
+
+function reveal(oi, fresh) {
+  const q = Q[st.i], ok = oi === 0;
+  [...$('opts').children].forEach(b => {
+    const o = +b.dataset.o; b.disabled = true;
+    if (o === 0) b.classList.add('right'); else if (o === oi) b.classList.add('oops'); else b.classList.add('fade');
+  });
+  $('pts').textContent = `⭐ ${st.score} point${st.score === 1 ? '' : 's'}`;
+  const head = ok ? pick(YAY) + (q.bonus ? ' That\'s DOUBLE POINTS! 🤑' : '') : (oi === 3 ? pick(JOKE) : pick(NOPE));
+  const body = ok ? (q.bonus ? '+2 points for your sparkly brain!' : '+1 point for your rocket fuel tank!')
+                  : `The answer is <strong>${esc(q.o[0])}</strong>. Now you know something new, and that's a win too! 🌟`;
+  const last = st.i === Q.length - 1;
+  const nextR = !last && Q[st.i + 1].round !== q.round;
+  $('after').innerHTML = `
+    <div class="feedback ${ok ? 'yay' : 'nope'}" role="status"><div class="head">${esc(head)}</div><div>${body}</div></div>
+    <div class="dyk"><b>🤯 Did you know?</b>${esc(q.e)}</div>
+    <button class="big next" id="nextBtn">${last ? 'See my score! 🏆' : nextR ? 'On to the next round! 🚀' : 'Next question ➜'}</button>`;
+  $('nextBtn').onclick = () => { st.i++; save(); go(); };
+  if (fresh) {
+    if (ok) confetti(q.bonus ? 30 : 16);
+    $('nextBtn').focus({ preventScroll: true });
+    $('after').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+}
+
+function confetti(n) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const bits = ['🎉', '⭐', '✨', '🚀', '🪐', '💫', '🎈'];
+  for (let k = 0; k < n; k++) {
+    const s = document.createElement('span');
+    s.className = 'boom'; s.textContent = pick(bits);
+    s.style.left = (window.innerWidth / 2) + 'px'; s.style.top = (window.innerHeight / 2) + 'px';
+    s.style.setProperty('--x', (Math.random() * 600 - 300) + 'px');
+    s.style.setProperty('--y', (Math.random() * -500 + 100) + 'px');
+    s.style.setProperty('--r', (Math.random() * 360) + 'deg');
+    document.body.appendChild(s);
+    setTimeout(() => s.remove(), 1200);
+  }
+}
+
+function finish() {
+  document.body.classList.remove('bonus');
+  const s = st.score, g = rank(s);
+  if (s > best()) localStorage.setItem(BEST, s);
+  $('rEmoji').textContent = g.emoji;
+  $('rScore').textContent = `${s} / ${MAX}`;
+  $('rRank').textContent = g.name + '!';
+  $('rMsg').textContent = g.msg;
+  $('rRounds').innerHTML = R.map(r => {
+    const qs = Q.map((q, i) => [q, i]).filter(([q]) => q.round === r.id);
+    const got = qs.filter(([, i]) => st.ans[i] === 0).length;
+    const stars = got === qs.length ? '🌟🌟🌟' : got >= qs.length * .6 ? '⭐⭐' : '⭐';
+    return `<div><span>${r.emoji} ${esc(r.name)}</span><span>${got}/${qs.length} ${stars}</span></div>`;
+  }).join('');
+  const ranges = GUIDE.map((x, k) => `${x.min}–${k === 0 ? MAX : GUIDE[k - 1].min - 1}`);
+  $('rGuide').innerHTML = GUIDE.map((x, k) => `<li class="${x === g ? 'me' : ''}">${x.emoji} <strong>${ranges[k]}:</strong> ${esc(x.name)}${x === g ? ' ← that\'s you!' : ''}</li>`).join('');
+  show('results');
+  confetti(40);
+}
+
+$('opts').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (b) answer(+b.dataset.o); });
+$('startBtn').onclick = () => { if (!st || st.i >= Q.length) newGame(); go(); };
+$('restartBtn').onclick = () => { newGame(); go(); };
+$('againBtn').onclick = () => { newGame(); go(); };
+$('quitBtn').onclick = () => { document.body.classList.remove('bonus'); home(); };
+document.addEventListener('keydown', e => {
+  if ($('quiz').classList.contains('hidden') || e.metaKey || e.ctrlKey || e.altKey) return;
+  const k = e.key.toUpperCase(), n = '1234'.includes(k) ? '1234'.indexOf(k) : KEYS.indexOf(k);
+  if (n >= 0 && k.length === 1 && !(st.i in st.ans)) answer(st.order[st.i][n]);
+});
+
+home();
+</script>
+</body>
+</html>

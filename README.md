@@ -1,1 +1,57 @@
-# 10yrs-kids-quiz
+# Captain Zoom's Brainy Blast-Off! 🚀
+
+A funny, fact-packed quiz for curious kids aged 9 to 11. Captain Zoom flies her brain-powered rocket across the galaxy, and every right answer fills up the fuel tank!
+
+- **50 multiple-choice questions** across 6 themed rounds
+- Each question has 1 correct answer, 2 believable ones and 1 joke answer (like "Planet Ketchup 🍅" or "invisible gnomes pulling on strings 🧙")
+- A **"Did you know?"** fact after every answer
+- Kind, encouraging feedback for right *and* wrong answers, so nobody feels bad
+- One ⭐ **Super Silly Bonus** question worth double points
+- Confetti, colourful buttons, and it works on phones, tablets and computers
+
+## The rounds
+
+| Round | Subject | Questions |
+|---|---|---|
+| 🧠 Brain Blasters | Science | 9 |
+| ⏳ Time-Machine Mayhem | History | 8 |
+| 🌍 Globe Gobblers | Geography | 8 |
+| 🥷 Number Ninjas | Maths | 8 |
+| 🦒 Weird Animals | Animals | 9 |
+| 🎁 Mystery Mix | General knowledge, plus the Super Silly Bonus | 8 |
+
+## Score guide
+
+Each right answer is worth 1 point, and the bonus is worth 2, so the top score is **51**.
+
+| Points | Title |
+|---|---|
+| 40–51 | 🦄 Genius Unicorn |
+| 30–39 | 🚀 Rocket Brain |
+| 20–29 | 🐨 Clever Koala |
+| 10–19 | 🐧 Curious Penguin |
+| 0–9 | 🌱 Brave Explorer |
+
+## How to play
+
+Open `index.html` in a web browser. There's nothing to install.
+
+To play it online, turn on GitHub Pages for this repository (**Settings → Pages**, deploy from the `main` branch, root folder). After a minute it is live at `https://mayank-gokarna.github.io/10yrs-kids-quiz/`.
+
+- Tap an answer, or press A to D (or 1 to 4) on a keyboard
+- Answer options are shuffled every game, so playing again is a fresh challenge
+- Progress is saved in the browser, so you can pause and carry on later
+- Your best score is remembered on your device
+
+## Changing the questions
+
+All questions live in `questions.js`. Each one looks like this:
+
+```js
+{ round: "animals",
+  q: "How many hearts does an octopus have? 🐙",
+  o: ["3", "1", "2", "Enough to fall in love eight times 💘"],  // correct answer first, joke answer last
+  e: "An octopus has blue blood! ..." }                         // the "Did you know?" fact
+```
+
+Write the correct answer first; the page shuffles the options. Add `bonus: true` to make a question worth double points.
