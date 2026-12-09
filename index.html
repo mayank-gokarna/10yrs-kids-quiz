@@ -49,9 +49,15 @@
   .bubble { background: #f4f0ff; border-radius: 18px; padding: 12px 14px; position: relative; }
   .bubble::before { content: ""; position: absolute; left: -9px; top: 18px; border: 9px solid transparent; border-right-color: #f4f0ff; border-left: 0; }
   .bubble p { margin: 0 0 6px; } .bubble p:last-child { margin: 0; }
-  .rounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 8px; margin: 14px 0 18px; padding: 0; list-style: none; }
-  .rounds li { background: #f7f4ff; border: 2px solid var(--line); border-radius: 14px; padding: 8px 10px; font-weight: 600; font-size: .95rem; }
-  .rounds small { display: block; color: var(--muted); font-weight: 400; }
+  .rounds { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin: 0 0 16px; padding: 0; list-style: none; }
+  .rtile { width: 100%; height: 100%; text-align: left; background: #f7f4ff; border: 2px solid var(--line); border-radius: 14px; padding: 8px 10px; font-weight: 600; font-size: .95rem; color: var(--ink); box-shadow: 0 3px 0 var(--line); transition: transform .08s, border-color .15s; }
+  .rtile:hover { border-color: var(--blue); transform: translateY(-2px); }
+  .rtile:active { transform: translateY(2px); box-shadow: none; }
+  .rtile:focus-visible { outline: 4px solid var(--blue); outline-offset: 2px; }
+  .rtile.done { background: var(--mint-bg); border-color: var(--mint); box-shadow: 0 3px 0 var(--mint); }
+  .rtile small { display: block; color: var(--muted); font-weight: 400; }
+  .rtile .play { float: right; color: var(--pink); }
+  .pickhint { margin: 14px 0 6px; font-weight: 600; color: var(--muted); font-size: .9rem; text-align: center; }
   button { font: inherit; cursor: pointer; border: 0; }
   .big {
     display: block; width: 100%; padding: 16px; border-radius: 18px; font-size: 1.25rem; font-weight: 700;
@@ -124,6 +130,45 @@
   @keyframes wiggle { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-2deg); } 75% { transform: rotate(2deg); } }
   @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
+  .rc-btns { display: grid; gap: 10px; }
+
+  /* phones: keep everything compact so less scrolling is needed */
+  @media (max-width: 600px) {
+    body { font-size: 16px; padding-left: 10px; padding-right: 10px; }
+    main { padding: 8px 0 20px; }
+    .card { padding: 14px; border-radius: 20px; box-shadow: 0 6px 0 #0003, 0 12px 24px #0004; }
+    h1 { font-size: 1.65rem; margin: 2px 0 2px; }
+    h1 br { display: none; }
+    .tag { font-size: .85rem; margin-bottom: 10px; }
+    .host { margin-bottom: 4px; gap: 8px; }
+    .host .face { font-size: 2.2rem; }
+    .bubble { padding: 8px 10px; font-size: .92rem; line-height: 1.35; }
+    .pickhint { margin: 10px 0 6px; }
+    .rounds { gap: 6px; margin-bottom: 12px; }
+    .rtile { padding: 6px 8px; font-size: .88rem; line-height: 1.3; }
+    .rtile small { font-size: .78rem; }
+    .big { padding: 12px; font-size: 1.1rem; border-radius: 16px; }
+    .best { margin-top: 6px; font-size: .85rem; }
+    .top { font-size: .9rem; margin-bottom: 6px; }
+    .track { height: 9px; margin-bottom: 10px; }
+    .chip { font-size: .78rem; margin-bottom: 6px; padding: 3px 10px; }
+    .q { font-size: 1.12rem; line-height: 1.35; margin-bottom: 12px; }
+    .opts { gap: 7px; }
+    .opt { min-height: 48px; padding: 7px 10px; font-size: 1rem; border-radius: 14px; gap: 10px; }
+    .opt .k { width: 30px; height: 30px; font-size: .95rem; }
+    .feedback { margin-top: 10px; padding: 8px 12px; border-radius: 14px; font-size: .95rem; line-height: 1.35; }
+    .feedback .head { font-size: 1.05rem; }
+    .dyk { margin-top: 8px; padding: 8px 12px; border-radius: 14px; font-size: .92rem; line-height: 1.4; }
+    .next { margin-top: 10px; }
+    .bonus-banner { padding: 6px; margin-bottom: 8px; font-size: .9rem; }
+    .quit { margin-top: 4px; font-size: .9rem; }
+    .intro .emoji { font-size: 3.5rem; } .intro h2 { font-size: 1.6rem; } .intro p.say { margin: 8px 0 14px; }
+    .result .emoji { font-size: 3.8rem; } .result .score { font-size: 2.3rem; } .result .rank { font-size: 1.35rem; }
+    .result p.msg { margin: 4px 0 10px; font-size: .95rem; }
+    .stars { gap: 5px; margin: 6px 0 12px; } .stars div { padding: 6px 10px; font-size: .92rem; }
+    .guide { gap: 5px; margin-bottom: 12px; } .guide li { padding: 6px 10px; font-size: .92rem; }
+    h3 { margin: 10px 0 6px; font-size: 1.05rem; }
+  }
   @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; transition: none !important; } .boom { display: none; } }
 </style>
 </head>
@@ -131,16 +176,16 @@
 <main>
   <!-- HOME -->
   <section id="home">
-    <h1>Captain <span class="zoom">Zoom's</span><br>Brainy Blast-Off! 🚀</h1>
+    <h1>Captain <span class="zoom">Zoom's</span> <br>Brainy Blast-Off! 🚀</h1>
     <p class="tag">50 questions · 6 out-of-this-world rounds · 1 super silly bonus</p>
     <div class="card">
       <div class="host">
         <div class="face" aria-hidden="true">👩‍🚀</div>
         <div class="bubble">
-          <p><strong>Greetings, Space Cadet!</strong> I'm Captain Zoom, and this is my brain-powered rocket. It runs on facts, giggles and the occasional banana. 🍌</p>
-          <p>Answer questions to fly us across the galaxy. Every right answer = 1 point. Wrong answers? No problem, you still learn something AWESOME!</p>
+          <p><strong>Greetings, Space Cadet!</strong> I'm Captain Zoom. My rocket runs on facts, giggles and the odd banana. 🍌 Every right answer = 1 point, and every answer teaches you something AWESOME!</p>
         </div>
       </div>
+      <p class="pickhint">Tap a round to jump in, or blast off from the start 👇</p>
       <ul class="rounds" id="roundList"></ul>
       <button class="big" id="startBtn">🚀 3… 2… 1… BLAST OFF!</button>
       <button class="link hidden" id="restartBtn">Start a brand-new mission instead</button>
@@ -174,6 +219,20 @@
     <button class="link quit" id="quitBtn">Pause and go back to base 🏠</button>
   </section>
 
+  <!-- ROUND COMPLETE -->
+  <section id="roundDone" class="hidden">
+    <div class="card result">
+      <div class="emoji" id="rdEmoji" aria-hidden="true"></div>
+      <p class="rank" id="rdTitle"></p>
+      <p class="score" id="rdScore"></p>
+      <p class="msg" id="rdMsg"></p>
+      <div class="rc-btns">
+        <button class="big pink" id="rdNext"></button>
+        <button class="big" id="rdHome">🗺️ Pick a different round</button>
+      </div>
+    </div>
+  </section>
+
   <!-- RESULTS -->
   <section id="results" class="hidden">
     <div class="card result">
@@ -185,7 +244,7 @@
       <div class="stars" id="rRounds"></div>
       <h3>Captain Zoom's score guide 🏆</h3>
       <ul class="guide" id="rGuide"></ul>
-      <button class="big" id="againBtn">🔁 Fly again!</button>
+      <div class="rc-btns"><button class="big" id="againBtn">🔁 Fly again!</button><button class="big pink" id="resHome">🗺️ Back to the rounds</button></div>
     </div>
   </section>
 </main>
@@ -219,21 +278,27 @@ const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(st)); } cat
 const load = () => { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && Array.isArray(s.order) && s.order.length === Q.length ? s : null; } catch (e) { return null; } };
 const best = () => Number(localStorage.getItem(BEST) || 0);
 
-function show(id) { ['home', 'roundScreen', 'quiz', 'results'].forEach(s => $(s).classList.toggle('hidden', s !== id)); window.scrollTo(0, 0); }
+function show(id) { ['home', 'roundScreen', 'quiz', 'roundDone', 'results'].forEach(s => $(s).classList.toggle('hidden', s !== id)); window.scrollTo(0, 0); }
+
+const idxOf = rid => Q.map((q, i) => i).filter(i => Q[i].round === rid);
+const answeredAll = () => Object.keys(st.ans).length === Q.length;
+const firstOpen = () => Q.findIndex((_, i) => !(i in st.ans));
+const roundStats = rid => { const ix = idxOf(rid); return { n: ix.length, done: ix.filter(i => i in st.ans).length, got: ix.filter(i => st.ans[i] === 0).length }; };
 
 function home() {
-  $('roundList').innerHTML = R.map(r => `<li>${r.emoji} ${esc(r.name)}<small>${esc(r.subject)} · ${Q.filter(q => q.round === r.id).length} questions</small></li>`).join('');
-  const s = load();
-  st = s;
-  if (s && s.i < Q.length) {
-    $('startBtn').textContent = `🚀 Keep flying! (question ${s.i + 1} of ${Q.length})`;
-    $('restartBtn').classList.remove('hidden');
-  } else {
-    $('startBtn').textContent = '🚀 3… 2… 1… BLAST OFF!';
-    $('restartBtn').classList.add('hidden');
-  }
+  document.body.classList.remove('bonus');
+  st = load();
+  const playing = st && !answeredAll();
+  $('roundList').innerHTML = R.map(r => {
+    const x = st ? roundStats(r.id) : { n: idxOf(r.id).length, done: 0, got: 0 };
+    const full = x.done === x.n;
+    const info = full ? `Done! ${x.got}/${x.n} right ✅` : x.done ? `${x.done} of ${x.n} answered` : `${r.subject} · ${x.n} questions`;
+    return `<li><button class="rtile ${full ? 'done' : ''}" data-r="${r.id}"><span class="play">${full ? '🔁' : '▶'}</span>${r.emoji} ${esc(r.name)}<small>${info}</small></button></li>`;
+  }).join('');
+  $('startBtn').textContent = playing && Object.keys(st.ans).length ? `🚀 Keep flying! (${Object.keys(st.ans).length} of ${Q.length} done)` : '🚀 3… 2… 1… BLAST OFF!';
+  $('restartBtn').classList.toggle('hidden', !(playing && Object.keys(st.ans).length));
   const b = best();
-  $('best').textContent = b ? `Your best score so far: ${b} out of ${MAX} ${rank(b).emoji}` : `Top score possible: ${MAX} points (the bonus is worth 2!)`;
+  $('best').textContent = b ? `Best score so far: ${b} out of ${MAX} ${rank(b).emoji}` : `Top score possible: ${MAX} points (the bonus is worth 2!)`;
   show('home');
 }
 
@@ -243,11 +308,39 @@ function newGame() {
   save();
 }
 
+function startRound(rid) {
+  if (!st) newGame();
+  const ix = idxOf(rid);
+  if (ix.every(i => i in st.ans)) {
+    // Replay a finished round: clear its answers and take its points back.
+    ix.forEach(i => { if (st.ans[i] === 0) st.score -= Q[i].bonus ? 2 : 1; delete st.ans[i]; st.order[i] = shuffle([0, 1, 2, 3]); });
+  }
+  st.i = ix.find(i => !(i in st.ans));
+  st.seenRound[rid] = false;
+  save();
+  go();
+}
+
 function go() {
-  if (st.i >= Q.length) return finish();
+  if (answeredAll()) return finish();
+  if (st.i >= Q.length || st.i in st.ans) st.i = firstOpen();
   const q = Q[st.i], r = roundOf(q);
   if (!st.seenRound[r.id]) return roundIntro(r);
   question();
+}
+
+function roundComplete(r) {
+  const x = roundStats(r.id);
+  const great = x.got === x.n, good = x.got >= x.n * .6;
+  $('rdEmoji').textContent = great ? '🏆' : good ? '🎉' : '🌟';
+  $('rdTitle').textContent = `${r.emoji} ${r.name} complete!`;
+  $('rdScore').textContent = `${x.got} / ${x.n} ${great ? '🌟🌟🌟' : good ? '⭐⭐' : '⭐'}`;
+  $('rdMsg').textContent = great ? 'PERFECT round! Captain Zoom is doing backflips in zero gravity!' : good ? 'Brilliant flying, Space Cadet! Your brain is fully fuelled!' : 'Great effort! Look at all those amazing new facts you just learned!';
+  const open = firstOpen();
+  $('rdNext').textContent = `On to ${roundOf(Q[open]).emoji} ${roundOf(Q[open]).name}! 🚀`;
+  $('rdNext').onclick = () => { st.i = open; save(); go(); };
+  show('roundDone');
+  confetti(great ? 30 : 15);
 }
 
 function roundIntro(r) {
@@ -297,13 +390,17 @@ function reveal(oi, fresh) {
   const head = ok ? pick(YAY) + (q.bonus ? ' That\'s DOUBLE POINTS! 🤑' : '') : (oi === 3 ? pick(JOKE) : pick(NOPE));
   const body = ok ? (q.bonus ? '+2 points for your sparkly brain!' : '+1 point for your rocket fuel tank!')
                   : `The answer is <strong>${esc(q.o[0])}</strong>. Now you know something new, and that's a win too! 🌟`;
-  const last = st.i === Q.length - 1;
-  const nextR = !last && Q[st.i + 1].round !== q.round;
+  const last = answeredAll();
+  const roundFinished = idxOf(q.round).every(i => i in st.ans);
   $('after').innerHTML = `
     <div class="feedback ${ok ? 'yay' : 'nope'}" role="status"><div class="head">${esc(head)}</div><div>${body}</div></div>
     <div class="dyk"><b>🤯 Did you know?</b>${esc(q.e)}</div>
-    <button class="big next" id="nextBtn">${last ? 'See my score! 🏆' : nextR ? 'On to the next round! 🚀' : 'Next question ➜'}</button>`;
-  $('nextBtn').onclick = () => { st.i++; save(); go(); };
+    <button class="big next" id="nextBtn">${last ? 'See my score! 🏆' : roundFinished ? 'Round complete! 🎉' : 'Next question ➜'}</button>`;
+  $('nextBtn').onclick = () => {
+    if (last) return finish();
+    if (roundFinished) return roundComplete(roundOf(q));
+    const ix = idxOf(q.round); st.i = ix.find(i => !(i in st.ans)); save(); go();
+  };
   if (fresh) {
     if (ok) confetti(q.bonus ? 30 : 16);
     $('nextBtn').focus({ preventScroll: true });
@@ -347,14 +444,17 @@ function finish() {
 }
 
 $('opts').addEventListener('click', e => { const b = e.target.closest('[data-o]'); if (b) answer(+b.dataset.o); });
-$('startBtn').onclick = () => { if (!st || st.i >= Q.length) newGame(); go(); };
+$('roundList').addEventListener('click', e => { const t = e.target.closest('[data-r]'); if (t) startRound(t.dataset.r); });
+$('startBtn').onclick = () => { if (!st || answeredAll()) newGame(); st.i = firstOpen(); go(); };
+$('rdHome').onclick = home;
+$('resHome').onclick = home;
 $('restartBtn').onclick = () => { newGame(); go(); };
 $('againBtn').onclick = () => { newGame(); go(); };
 $('quitBtn').onclick = () => { document.body.classList.remove('bonus'); home(); };
 document.addEventListener('keydown', e => {
   if ($('quiz').classList.contains('hidden') || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toUpperCase(), n = '1234'.includes(k) ? '1234'.indexOf(k) : KEYS.indexOf(k);
-  if (n >= 0 && k.length === 1 && !(st.i in st.ans)) answer(st.order[st.i][n]);
+  if (n >= 0 && k.length === 1 && !(st.i in st.ans) && !$('quiz').classList.contains('hidden')) answer(st.order[st.i][n]);
 });
 
 home();

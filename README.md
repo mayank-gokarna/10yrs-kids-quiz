@@ -38,6 +38,8 @@ Open `index.html` in a web browser. There's nothing to install.
 
 To play it online, turn on GitHub Pages for this repository (**Settings → Pages**, deploy from the `main` branch, root folder). After a minute it is live at `https://mayank-gokarna.github.io/10yrs-kids-quiz/`.
 
+- Tap a round on the home screen to jump straight into it, or press Blast Off to play from the start
+- After each round, a "Round complete!" screen shows your stars and lets you pick the next round
 - Tap an answer, or press A to D (or 1 to 4) on a keyboard
 - Answer options are shuffled every game, so playing again is a fresh challenge
 - Progress is saved in the browser, so you can pause and carry on later
