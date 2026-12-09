@@ -7,6 +7,7 @@ A funny, fact-packed quiz for curious kids aged 9 to 11. Captain Zoom flies her 
 - A **"Did you know?"** fact after every answer
 - Kind, encouraging feedback for right *and* wrong answers, so nobody feels bad
 - One ⭐ **Super Silly Bonus** question worth double points
+- **Sound effects**: a cheerful ding for right answers, a gentle "wah-wahh" for wrong ones, a cartoon boing for joke answers, and fanfares for the bonus and round ends. Tap 🔊 to turn sound off.
 - Confetti, colourful buttons, and it works on phones, tablets and computers
 
 ## The rounds

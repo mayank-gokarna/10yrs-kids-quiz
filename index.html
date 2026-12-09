@@ -131,6 +131,11 @@
   @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
   .rc-btns { display: grid; gap: 10px; }
+  .sound { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #fff3; font-size: 1.2rem; display: grid; place-items: center; }
+  .soundrow { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+  .top .right { display: flex; align-items: center; gap: 8px; }
+  .sound:active { transform: translateY(2px); }
+  .sound:focus-visible { outline: 4px solid var(--blue); outline-offset: 2px; }
 
   /* phones: keep everything compact so less scrolling is needed */
   @media (max-width: 600px) {
@@ -176,6 +181,7 @@
 <main>
   <!-- HOME -->
   <section id="home">
+    <div class="soundrow" data-slot></div>
     <h1>Captain <span class="zoom">Zoom's</span> <br>Brainy Blast-Off! 🚀</h1>
     <p class="tag">50 questions · 6 out-of-this-world rounds · 1 super silly bonus</p>
     <div class="card">
@@ -195,6 +201,7 @@
 
   <!-- ROUND INTRO -->
   <section id="roundScreen" class="hidden">
+    <div class="soundrow" data-slot></div>
     <div class="card intro">
       <p class="sub" id="roundNum"></p>
       <div class="emoji" id="roundEmoji" aria-hidden="true"></div>
@@ -207,7 +214,7 @@
 
   <!-- QUESTION -->
   <section id="quiz" class="hidden">
-    <div class="top"><span id="qnum"></span><span class="pts" id="pts"></span></div>
+    <div class="top"><span id="qnum"></span><span class="right"><span class="pts" id="pts"></span><span data-slot></span></span></div>
     <div class="track"><div id="bar"></div></div>
     <div class="card">
       <div class="bonus-banner hidden" id="bonusBanner">⭐ SUPER SILLY BONUS · DOUBLE POINTS! ⭐</div>
@@ -221,6 +228,7 @@
 
   <!-- ROUND COMPLETE -->
   <section id="roundDone" class="hidden">
+    <div class="soundrow" data-slot></div>
     <div class="card result">
       <div class="emoji" id="rdEmoji" aria-hidden="true"></div>
       <p class="rank" id="rdTitle"></p>
@@ -235,6 +243,7 @@
 
   <!-- RESULTS -->
   <section id="results" class="hidden">
+    <div class="soundrow" data-slot></div>
     <div class="card result">
       <div class="emoji" id="rEmoji" aria-hidden="true"></div>
       <p class="score" id="rScore"></p>
@@ -249,6 +258,7 @@
   </section>
 </main>
 
+<template id="soundTpl"><button class="sound" id="soundBtn" type="button" aria-pressed="true" aria-label="Sound is on. Tap to turn sound off" title="Sound on/off">🔊</button></template>
 <script src="questions.js"></script>
 <script>
 const R = window.ROUNDS, Q = window.QUESTIONS;
@@ -273,12 +283,54 @@ const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { c
 const roundOf = q => R.find(r => r.id === q.round);
 const rank = s => GUIDE.find(g => s >= g.min);
 
+// ---------- Sound effects (made in the browser with Web Audio, no files needed) ----------
+document.body.appendChild(document.getElementById('soundTpl').content.cloneNode(true));
+const SOUND = 'zoom-quiz-sound';
+let soundOn = localStorage.getItem(SOUND) !== 'off';
+let ac = null;
+function ctx() {
+  if (!ac) { const A = window.AudioContext || window.webkitAudioContext; if (!A) return null; ac = new A(); }
+  if (ac.state === 'suspended') ac.resume();
+  return ac;
+}
+// One note: frequency (Hz), start delay and length (seconds), wave shape, volume, optional slide to another pitch.
+function tone(freq, at, len, type = 'sine', vol = .18, slideTo = null) {
+  const c = ctx(); if (!c) return;
+  const t = c.currentTime + at, o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.setValueAtTime(freq, t);
+  if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, t + len);
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+  o.connect(g).connect(c.destination); o.start(t); o.stop(t + len + 0.05);
+}
+const SFX = {
+  right()  { [523, 659, 784].forEach((f, k) => tone(f, k * .09, .22, 'triangle')); tone(1047, .27, .4, 'triangle', .2); },     // ding-ding-DING!
+  wrong()  { tone(392, 0, .28, 'sine', .16, 370); tone(311, .3, .5, 'sine', .16, 262); },                                         // gentle wah-wahh
+  joke()   { tone(180, 0, .35, 'square', .07, 600); tone(600, .35, .25, 'square', .06, 200); },                                   // cartoon boing
+  bonus()  { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, k) => tone(f, k * .1, k === 6 ? .6 : .18, 'triangle', .2)); }, // ta-da fanfare
+  round()  { [659, 784, 880, 1047].forEach((f, k) => tone(f, k * .12, .25, 'triangle', .17)); },
+  finish() { [523, 659, 784, 1047, 880, 1047, 1319, 1568].forEach((f, k) => tone(f, k * .13, k === 7 ? .8 : .2, 'triangle', .2)); },
+  click()  { tone(880, 0, .06, 'sine', .08); }
+};
+function play(name) { if (soundOn) try { SFX[name](); } catch (e) {} }
+function soundUI() {
+  const b = $('soundBtn');
+  b.textContent = soundOn ? '🔊' : '🔇';
+  b.setAttribute('aria-pressed', soundOn);
+  b.setAttribute('aria-label', soundOn ? 'Sound is on. Tap to turn sound off' : 'Sound is off. Tap to turn sound on');
+}
+
 let st = null;
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(st)); } catch (e) {} };
 const load = () => { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && Array.isArray(s.order) && s.order.length === Q.length ? s : null; } catch (e) { return null; } };
 const best = () => Number(localStorage.getItem(BEST) || 0);
 
-function show(id) { ['home', 'roundScreen', 'quiz', 'roundDone', 'results'].forEach(s => $(s).classList.toggle('hidden', s !== id)); window.scrollTo(0, 0); }
+function show(id) {
+  ['home', 'roundScreen', 'quiz', 'roundDone', 'results'].forEach(s => $(s).classList.toggle('hidden', s !== id));
+  $(id).querySelector('[data-slot]').appendChild($('soundBtn'));   // one sound button, moved into each screen's top bar
+  window.scrollTo(0, 0);
+}
 
 const idxOf = rid => Q.map((q, i) => i).filter(i => Q[i].round === rid);
 const answeredAll = () => Object.keys(st.ans).length === Q.length;
@@ -340,6 +392,7 @@ function roundComplete(r) {
   $('rdNext').textContent = `On to ${roundOf(Q[open]).emoji} ${roundOf(Q[open]).name}! 🚀`;
   $('rdNext').onclick = () => { st.i = open; save(); go(); };
   show('roundDone');
+  play('round');
   confetti(great ? 30 : 15);
 }
 
@@ -350,7 +403,7 @@ function roundIntro(r) {
   $('roundName').textContent = r.name;
   $('roundSubject').textContent = r.subject;
   $('roundSay').textContent = r.intro;
-  $('roundGo').onclick = () => { st.seenRound[r.id] = true; save(); question(); };
+  $('roundGo').onclick = () => { play('click'); st.seenRound[r.id] = true; save(); question(); };
   show('roundScreen');
   $('roundGo').focus({ preventScroll: true });
 }
@@ -402,6 +455,7 @@ function reveal(oi, fresh) {
     const ix = idxOf(q.round); st.i = ix.find(i => !(i in st.ans)); save(); go();
   };
   if (fresh) {
+    play(ok ? (q.bonus ? 'bonus' : 'right') : (oi === 3 ? 'joke' : 'wrong'));
     if (ok) confetti(q.bonus ? 30 : 16);
     $('nextBtn').focus({ preventScroll: true });
     $('after').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -440,6 +494,7 @@ function finish() {
   const ranges = GUIDE.map((x, k) => `${x.min}–${k === 0 ? MAX : GUIDE[k - 1].min - 1}`);
   $('rGuide').innerHTML = GUIDE.map((x, k) => `<li class="${x === g ? 'me' : ''}">${x.emoji} <strong>${ranges[k]}:</strong> ${esc(x.name)}${x === g ? ' ← that\'s you!' : ''}</li>`).join('');
   show('results');
+  play('finish');
   confetti(40);
 }
 
@@ -447,6 +502,8 @@ $('opts').addEventListener('click', e => { const b = e.target.closest('[data-o]'
 $('roundList').addEventListener('click', e => { const t = e.target.closest('[data-r]'); if (t) startRound(t.dataset.r); });
 $('startBtn').onclick = () => { if (!st || answeredAll()) newGame(); st.i = firstOpen(); go(); };
 $('rdHome').onclick = home;
+$('soundBtn').onclick = () => { soundOn = !soundOn; localStorage.setItem(SOUND, soundOn ? 'on' : 'off'); soundUI(); play('click'); };
+soundUI();
 $('resHome').onclick = home;
 $('restartBtn').onclick = () => { newGame(); go(); };
 $('againBtn').onclick = () => { newGame(); go(); };
