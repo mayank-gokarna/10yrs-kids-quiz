@@ -131,6 +131,17 @@
   @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
   @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.03); } }
   .rc-btns { display: grid; gap: 10px; }
+  .timer { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; }
+  .timer .clock { flex: none; min-width: 64px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tbar { flex: 1; height: 14px; background: #efeaff; border-radius: 99px; overflow: hidden; }
+  .tbar div { height: 100%; width: 100%; background: linear-gradient(90deg, var(--mint), var(--blue)); border-radius: 99px; }
+  .timer.low .clock { color: var(--coral); animation: pulse .5s ease-in-out infinite; }
+  .timer.low .tbar div { background: linear-gradient(90deg, var(--coral), var(--yellow)); }
+  .timer.off { display: none; }
+  .tset { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin: 12px 0 0; font-size: .95rem; color: var(--muted); font-weight: 600; }
+  .tset button { padding: 6px 12px; border-radius: 99px; background: #f1ecff; color: var(--ink); font-weight: 600; font-size: .9rem; border: 2px solid transparent; }
+  .tset button[aria-pressed="true"] { background: var(--sky2); color: #fff; }
+  .tset button:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
   .sound { flex: none; width: 40px; height: 40px; border-radius: 50%; background: #fff3; font-size: 1.2rem; display: grid; place-items: center; }
   .soundrow { display: flex; justify-content: flex-end; margin-bottom: 4px; }
   .top .right { display: flex; align-items: center; gap: 8px; }
@@ -154,6 +165,9 @@
     .rtile small { font-size: .78rem; }
     .big { padding: 12px; font-size: 1.1rem; border-radius: 16px; }
     .best { margin-top: 6px; font-size: .85rem; }
+    .tag { display: none; }
+    .tset { margin-top: 10px; font-size: .85rem; } .tset button { padding: 4px 10px; font-size: .82rem; }
+    .timer { margin-bottom: 8px; } .tbar { height: 11px; } .timer .clock { min-width: 56px; font-size: .95rem; }
     .top { font-size: .9rem; margin-bottom: 6px; }
     .track { height: 9px; margin-bottom: 10px; }
     .chip { font-size: .78rem; margin-bottom: 6px; padding: 3px 10px; }
@@ -195,6 +209,9 @@
       <ul class="rounds" id="roundList"></ul>
       <button class="big" id="startBtn">🚀 3… 2… 1… BLAST OFF!</button>
       <button class="link hidden" id="restartBtn">Start a brand-new mission instead</button>
+      <div class="tset" role="group" aria-label="Time per question"><span>⏱️ Time per question:</span>
+        <button type="button" data-t="0">Off</button><button type="button" data-t="20">20s</button><button type="button" data-t="30">30s</button><button type="button" data-t="45">45s</button>
+      </div>
       <p class="best" id="best"></p>
     </div>
   </section>
@@ -218,6 +235,7 @@
     <div class="track"><div id="bar"></div></div>
     <div class="card">
       <div class="bonus-banner hidden" id="bonusBanner">⭐ SUPER SILLY BONUS · DOUBLE POINTS! ⭐</div>
+      <div class="timer" id="timer" aria-live="off"><span class="clock" id="tsec"></span><div class="tbar" aria-hidden="true"><div id="tfill"></div></div></div>
       <span class="chip" id="chip"></span>
       <p class="q" id="question"></p>
       <div class="opts" id="opts"></div>
@@ -276,6 +294,7 @@ const GUIDE = [
 ];
 const YAY = ["WOO-HOO! You got it! 🎉", "Boom! Brain power! 💥", "Correct-a-mundo! 😎", "Out of this world! 🪐", "High five! ✋ Nailed it!", "Super-duper! ⭐", "Brainiac alert! 🧠🚨", "Yes, yes, YES! 🙌", "You're on fire (the safe, fun kind)! 🔥", "Smarty-pants spotted! 👖✨"];
 const NOPE = ["Ooh, so close! 🤏", "Nice try, Space Cadet! 🚀", "Not quite, but great guess! 👍", "Whoops-a-daisy! 🌼", "Almost! Your brain is warming up! 🔥", "Good thinking! This one's a tricky one! 🤔", "No worries, now you know! 💡"];
+const LATE = ["⏰ Time's up! The rocket ran out of fuel! ⛽", "⏰ Beep beep! The clock won that one, but you'll win the next! 💪", "⏰ Whoosh, time zoomed by! No worries, Space Cadet! 🚀"];
 const JOKE = ["Ha! Love the creativity! 😂", "Now THAT would be amazing… but nope! 🤣", "Captain Zoom is giggling so much the rocket wobbled! 😆"];
 const pick = a => a[Math.floor(Math.random() * a.length)];
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -311,7 +330,9 @@ const SFX = {
   bonus()  { [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, k) => tone(f, k * .1, k === 6 ? .6 : .18, 'triangle', .2)); }, // ta-da fanfare
   round()  { [659, 784, 880, 1047].forEach((f, k) => tone(f, k * .12, .25, 'triangle', .17)); },
   finish() { [523, 659, 784, 1047, 880, 1047, 1319, 1568].forEach((f, k) => tone(f, k * .13, k === 7 ? .8 : .2, 'triangle', .2)); },
-  click()  { tone(880, 0, .06, 'sine', .08); }
+  click()  { tone(880, 0, .06, 'sine', .08); },
+  tick()   { tone(1200, 0, .05, 'sine', .06); },
+  timeup() { tone(523, 0, .18, 'triangle', .14); tone(392, .2, .18, 'triangle', .14); tone(330, .4, .4, 'triangle', .14, 300); }
 };
 function play(name) { if (soundOn) try { SFX[name](); } catch (e) {} }
 function soundUI() {
@@ -321,12 +342,47 @@ function soundUI() {
   b.setAttribute('aria-label', soundOn ? 'Sound is on. Tap to turn sound off' : 'Sound is off. Tap to turn sound on');
 }
 
+// ---------- Question timer ----------
+const TKEY = 'zoom-quiz-timer';
+let tSecs = (() => { const v = localStorage.getItem(TKEY); return v === null ? 30 : Number(v); })();
+let tEnd = 0, tLeft = 0, tHandle = null, tLastSec = null;
+function timerUI() {
+  document.querySelectorAll('.tset [data-t]').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.t) === tSecs));
+}
+function stopTimer() { clearInterval(tHandle); tHandle = null; }
+function drawTimer(ms) {
+  const sec = Math.ceil(ms / 1000);
+  $('tsec').textContent = `⏱️ ${sec}s`;
+  $('tfill').style.width = `${Math.max(0, ms / (tSecs * 1000) * 100)}%`;
+  $('timer').classList.toggle('low', sec <= 5);
+  if (sec <= 5 && sec > 0 && sec !== tLastSec) play('tick');
+  tLastSec = sec;
+}
+function startTimer(ms) {
+  stopTimer();
+  $('timer').classList.toggle('off', !tSecs);
+  if (!tSecs) return;
+  tLeft = ms; tEnd = Date.now() + ms; tLastSec = Math.ceil(ms / 1000);
+  drawTimer(ms);
+  tHandle = setInterval(() => {
+    const left = tEnd - Date.now();
+    if (left <= 0) { stopTimer(); drawTimer(0); return answer(-1); }   // time's up
+    tLeft = left; drawTimer(left);
+  }, 100);
+}
+// Pause while the tab is hidden, and carry on from the same second when it comes back.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (tHandle) { tLeft = Math.max(0, tEnd - Date.now()); stopTimer(); } }
+  else if (tLeft > 0 && !$('quiz').classList.contains('hidden') && st && !(st.i in st.ans)) startTimer(tLeft);
+});
+
 let st = null;
 const save = () => { try { localStorage.setItem(SAVE, JSON.stringify(st)); } catch (e) {} };
 const load = () => { try { const s = JSON.parse(localStorage.getItem(SAVE)); return s && Array.isArray(s.order) && s.order.length === Q.length ? s : null; } catch (e) { return null; } };
 const best = () => Number(localStorage.getItem(BEST) || 0);
 
 function show(id) {
+  if (id !== 'quiz') { stopTimer(); tLeft = 0; }
   ['home', 'roundScreen', 'quiz', 'roundDone', 'results'].forEach(s => $(s).classList.toggle('hidden', s !== id));
   $(id).querySelector('[data-slot]').appendChild($('soundBtn'));   // one sound button, moved into each screen's top bar
   window.scrollTo(0, 0);
@@ -421,12 +477,14 @@ function question() {
     `<button class="opt" data-o="${oi}"><span class="k">${KEYS[pos]}</span><span>${esc(q.o[oi])}</span></button>`).join('');
   $('after').innerHTML = '';
   show('quiz');
-  if (i in st.ans) reveal(st.ans[i], false);
+  if (i in st.ans) { stopTimer(); $('timer').classList.add('off'); reveal(st.ans[i], false); }
+  else startTimer(tSecs * 1000);
 }
 
 function answer(oi) {
   const i = st.i, q = Q[i];
   if (i in st.ans) return;
+  stopTimer(); tLeft = 0;
   st.ans[i] = oi;
   if (oi === 0) st.score += q.bonus ? 2 : 1;
   save();
@@ -440,7 +498,8 @@ function reveal(oi, fresh) {
     if (o === 0) b.classList.add('right'); else if (o === oi) b.classList.add('oops'); else b.classList.add('fade');
   });
   $('pts').textContent = `⭐ ${st.score} point${st.score === 1 ? '' : 's'}`;
-  const head = ok ? pick(YAY) + (q.bonus ? ' That\'s DOUBLE POINTS! 🤑' : '') : (oi === 3 ? pick(JOKE) : pick(NOPE));
+  const late = oi === -1;
+  const head = ok ? pick(YAY) + (q.bonus ? ' That\'s DOUBLE POINTS! 🤑' : '') : late ? pick(LATE) : (oi === 3 ? pick(JOKE) : pick(NOPE));
   const body = ok ? (q.bonus ? '+2 points for your sparkly brain!' : '+1 point for your rocket fuel tank!')
                   : `The answer is <strong>${esc(q.o[0])}</strong>. Now you know something new, and that's a win too! 🌟`;
   const last = answeredAll();
@@ -455,7 +514,7 @@ function reveal(oi, fresh) {
     const ix = idxOf(q.round); st.i = ix.find(i => !(i in st.ans)); save(); go();
   };
   if (fresh) {
-    play(ok ? (q.bonus ? 'bonus' : 'right') : (oi === 3 ? 'joke' : 'wrong'));
+    play(ok ? (q.bonus ? 'bonus' : 'right') : late ? 'timeup' : (oi === 3 ? 'joke' : 'wrong'));
     if (ok) confetti(q.bonus ? 30 : 16);
     $('nextBtn').focus({ preventScroll: true });
     $('after').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
@@ -504,6 +563,11 @@ $('startBtn').onclick = () => { if (!st || answeredAll()) newGame(); st.i = firs
 $('rdHome').onclick = home;
 $('soundBtn').onclick = () => { soundOn = !soundOn; localStorage.setItem(SOUND, soundOn ? 'on' : 'off'); soundUI(); play('click'); };
 soundUI();
+document.querySelector('.tset').addEventListener('click', e => {
+  const b = e.target.closest('[data-t]'); if (!b) return;
+  tSecs = Number(b.dataset.t); localStorage.setItem(TKEY, tSecs); timerUI(); play('click');
+});
+timerUI();
 $('resHome').onclick = home;
 $('restartBtn').onclick = () => { newGame(); go(); };
 $('againBtn').onclick = () => { newGame(); go(); };
